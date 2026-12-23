@@ -63,6 +63,8 @@ h2{font-size:28px;line-height:1.22;letter-spacing:-.9px}
 .actions .primary{background:var(--sun);color:var(--ink);flex:1.25}
 .actions .primary:hover{background:#c9ee64}
 footer{margin:20px 3px 26px;flex-wrap:wrap}
+.survey{display:flex;justify-content:center;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;background:var(--mint);color:var(--green);font-size:15px;border-radius:14px;text-align:center}
+.survey a{text-decoration:underline;text-underline-offset:3px}
 dialog{width:min(94%,570px);max-height:92dvh;color:var(--ink);padding:25px;box-shadow:0 20px 60px #142f2a29}
 dialog::backdrop{background:#10292366;backdrop-filter:blur(4px)}
 dialog h2{font-size:24px}

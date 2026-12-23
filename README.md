@@ -1,5 +1,9 @@
 # DateProof
 
+[Try the cutoff example](https://nagaraj1399.github.io/dateproof/#time) · [Give feedback in English or Tamil](https://forms.gle/3F7PAz9Mt7MphQPo9) · [Read The Wrong Door (PDF)](The-Wrong-Door.pdf)
+
+Feedback is voluntary. The form opens separately and does not receive the message or uploaded file from the checker. Please use fictional examples only.
+
 **23 December 2026 update.** The live checker now includes the review safeguards below. The demo video shows the original submission. Run locally with `python -m http.server 8080 --bind 127.0.0.1` and visit http://127.0.0.1:8080/.
 
 This revision requests manual review for additional English and Tamil denials, postponements, unsupported time zones and out-of-cycle years. A result under review does not offer a share button. The batch checker and CSV follow the same rules. Unlabelled AM/PM times are assumed to be Indian Standard Time. These rules cannot cover every phrase or time-zone label.

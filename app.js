@@ -33,6 +33,9 @@ function language(value){
  txt('check',t('Check deadline  →','தேதியைச் சரிபார்  →'));
  txt('privacy',t('Your message and files stay in this browser.','செய்தியும் கோப்புகளும் இந்த உலாவியிலேயே இருக்கும்.'));
  txt('feedback',t('Report a missed case ↗','பிழையைத் தெரிவிக்க ↗'));
+ txt('question',t('Was the result clear?','முடிவு தெளிவாக இருந்ததா?'));
+ txt('survey',t('Give feedback · 1 min ↗','கருத்து தெரிவிக்க · 1 நிமிடம் ↗'));
+ txt('research',t('Research (PDF) ↗','ஆய்வு (PDF) ↗'));
  txt('batch',t('Check in bulk','பல செய்திகள்'));
  options();render();
 }

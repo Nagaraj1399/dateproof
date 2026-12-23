@@ -1,7 +1,7 @@
 # DateProof
 ### Check student deadlines before you forward
 
-[Try the live checker](https://nagaraj1399.github.io/dateproof/) · [Report a missed case](https://github.com/Nagaraj1399/dateproof/issues/new)
+[Watch the 2m42s walkthrough](https://www.youtube.com/watch?v=ecQitqEL4rs) · [Try the live checker](https://nagaraj1399.github.io/dateproof/) · [Report a missed case](https://github.com/Nagaraj1399/dateproof/issues/new)
 
 A class group says applications close on 25 March. The date really is in the notice. It belongs to fee payment. A student who waits could be a day late.
 
@@ -52,5 +52,6 @@ For a bug report, use a made-up sentence, the expected task and a public source 
 ## Licensing
 
 Original project code is MIT licensed. Vendored PDF.js 5.4.624, Tesseract.js 6.0.1 and Tesseract.js-core 6.1.2 carry their own Apache 2.0 notices in [vendor](vendor/). The [English data](https://github.com/naptha/tessdata) comes from @tesseract.js-data/eng 1.0.0, 4.0.0_best_int (MIT package, Balearica). See [Tesseract trained data](https://github.com/tesseract-ocr/tessdata_best) for upstream attribution. External notices remain with their respective issuers.
+
 
 

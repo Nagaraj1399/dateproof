@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Check a forwarded deadline against a notice. Spot old dates and swapped tasks in Tamil and English, with on-device PDF reading.">
+<title>DateProof • Student deadline checker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23124e42'/%3E%3Cpath d='M7 16l6 6 12-13' stroke='%23dbf785' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#124e42"/><path d="M8 12H28V27H8Z" fill="#dbf785"/><path d="M12 8V13M24 8V13" stroke="#dbf785" stroke-linecap="round" stroke-width="3"/><path d="M13 19L17 23L24 16" stroke="#124e42" stroke-width="2.7"/></svg>DateProof</div>
+<nav><button class="bare" id="help">How it works</button><div class="switch"><button id="en" aria-pressed="true">EN</button><button id="ta" lang="ta" aria-pressed="false">தமிழ்</button></div></nav>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1 id="title">Check before you <em>forward.</em></h1><p id="sub">Compare a student deadline with its source notice. Get a correction you can share.</p></div>
+<svg class="air" viewBox="0 0 212 92" aria-hidden="true"><path d="M3 70C40 104 102 30 65 29S77 108 151 42" stroke="#70998b" stroke-dasharray="4 6" fill="none" stroke-width="2.2" stroke-linecap="round"/><g stroke="#14483c" stroke-width="2.7" stroke-linejoin="round"><path d="M113 32L197 9L172 72L150 49Z" fill="#daf684"/><path d="M150 49L197 9L141 42L139 65Z" fill="#fbfff2"/><path d="M139 65L150 49L156 55Z" fill="#14483c"/></g></svg>
+</div>
+<div class="grid">
+<section id="input">
+<div class="line"><label id="sourceLabel" for="source">Source notice</label><button class="bare" id="add">＋ Add notice</button></div>
+<select id="source"></select>
+<div class="line small"><span id="issuer"></span><button class="bare" id="review">View dates ↗</button></div>
+<div class="line"><label id="claimLabel" for="claim">Forwarded message</label><button class="bare" id="clear">Clear</button></div>
+<textarea id="claim" maxlength="700" placeholder="Paste one task and date, including the year"></textarea>
+<div class="chips" id="examples"></div>
+<button class="primary" id="check">Check deadline <span>→</span></button>
+</section>
+<section id="result" aria-live="polite" tabindex="-1"></section>
+</div>
+<footer><span id="privacy">Your message and files stay in this browser.</span><div><a href="https://github.com/Nagaraj1399/dateproof/issues/new" target="_blank" rel="noopener" id="feedback">Report a missed case ↗</a> &nbsp; · &nbsp; <a href="https://github.com/Nagaraj1399/dateproof" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+</main>
+<dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<noscript>Enable JavaScript for local deadline checks.</noscript>
+<script src="vendor/tesseract.min.js"></script>
+<script src="engine.js"></script><script src="app.js"></script><script src="import.js"></script>
+</body></html>

@@ -1,0 +1,83 @@
+/* DateProof compares one deadline claim against a human-reviewed schedule. */
+(function(scope){
+'use strict';
+const months=['January ஜனவரி','February பிப்ரவரி','March மார்ச்','April ஏப்ரல்','May மே','June ஜூன்','July ஜூலை','August ஆகஸ்ட்','September செப்டம்பர்','October அக்டோபர்','November நவம்பர்','December டிசம்பர்'].map(s=>s.split(' '));
+const names=new Map();
+months.forEach(([en,ta],i)=>[en,en.slice(0,3),ta].forEach(v=>names.set(v.toLowerCase(),i+1)));
+names.set('sept',9);
+const mo='('+[...names.keys()].sort((a,b)=>b.length-a.length).join('|')+')';
+const re=new RegExp('(?<![\\da-z])(?:'+[/(\d{4})-(\d\d?)-(\d\d?)|(\d\d?)[/.](\d\d?)[/.](\d{4})|(\d\d?)-(\d\d?)-(\d{4})|(\d\d?)(?:st|nd|rd|th)?[ \-]+/.source,mo,/(?:[,\s-]+(\d{4}))?|/.source,mo,/\s+(\d\d?)(?:st|nd|rd|th)?(?:[,\s-]+(\d{4}))?/.source].join('')+')(?![\\da-z])','gi');
+const pad=n=>String(n).padStart(2,'0');
+function dates(s){
+  return [...s.toLowerCase().matchAll(re)].map(m=>{
+    const y=+(m[1]||m[6]||m[9]||m[12]||m[15]||0),month=+(m[2]||m[5]||m[8]||names.get(m[11]||m[13])),day=+(m[3]||m[4]||m[7]||m[10]||m[14]);
+    const t=new Date(Date.UTC(y||2000,month-1,day));
+    const valid=(!y||y>=1900)&&t.getUTCMonth()===month-1&&t.getUTCDate()===day;
+    return {iso:(y||'????')+'-'+pad(month)+'-'+pad(day),valid,raw:m[0],pos:m.index};
+  });
+}
+function fmt(iso,ta=false){
+  const [y,m,d]=iso.split('-');
+  return +d+' '+(ta?months[m-1][1]:months[m-1][0].slice(0,3))+(y==='????'?'':' '+y);
+}
+const labels={apply:['Application','விண்ணப்பம்'],fee:['Fee payment','கட்டணம்'],edit:['Corrections close','திருத்தம் முடிவு'],submit:['Project submission','திட்டம் சமர்ப்பித்தல்'],exam:['Exam','தேர்வு'],interview:['Interview','நேர்காணல்'],register:['Registration','பதிவு']};
+const words={
+apply:'application applications apply applying applied விண்ணப்பம் விண்ணப்பிக்க விண்ணப்பத்தை விண்ணப்பிப்பது விண்ணப்பிக்கலாம் form forms',
+fee:'fee fees payment payments pay paying paid transaction கட்டணம் கட்டணத்தை செலுத்த பணம் kaasu kattanam',
+edit:'edit editing edits correction corrections திருத்தம் திருத்த திருத்தங்கள் மாற்றம்',
+submit:'submit submission submissions upload project demo சமர்ப்பிக்க சமர்ப்பிப்பு திட்டம்',
+exam:'exam exams examination தேர்வு தேர்வுக்கு தேர்வுத்',
+interview:'interview interviews நேர்காணல்',
+register:'registration registering register registrations பதிவு பதிவுக்கு'
+};
+// Trigram nearest-neighbour suggestions never authorize a date match.
+function grams(s){const z='^'+s+'$';return new Set(Array.from({length:s.length},(_,i)=>z.slice(i,i+3)))}
+const vocab=Object.entries(words).flatMap(([task,line])=>line.split(' ').map(w=>({task,w,g:grams(w)})));
+function classify(s,rows){
+  const hits=new Set(), tokens=s.toLowerCase().match(/[\p{L}\p{M}]+/gu)||[];
+  let hint='',best=.59;
+  for(const token of tokens){
+    const exact=vocab.find(x=>x.w===token);
+    if(exact){hits.add(exact.task);continue}
+    if(token.length<5)continue;
+    const g=grams(token);
+    for(const v of vocab){
+      let n=0;for(const a of g)if(v.g.has(a))n++;
+      const sim=2*n/(g.size+v.g.size);
+      if(sim>best){hint=v.task;best=sim}
+    }
+  }
+  if(hits.has('apply')&&hits.has('submit')&&/submit(?:ting|s|sions?)?\s+(?:the |your |of )?(?:application|form)/i.test(s))hits.delete('submit');
+  if(hits.has('fee')&&/application fees?/i.test(s)&&!/\bapply\b/i.test(s))hits.delete('apply');
+  if(!rows.some(r=>r.task==='register')&&hits.delete('register'))hits.add('apply');
+  if(hits.has('exam')&&hits.size>1&&/exam (fee|application|registration)/i.test(s))hits.delete('exam');
+  return {hits:[...hits],hint};
+}
+function check(s,source){
+  const {hits,hint}=classify(s,source.rows), ds=dates(s),extra=s.replace(re,' DATE ');
+  if(!s.trim()||!ds.length)return {kind:'missing'};
+  if(ds.length!==1||!ds[0].valid||/\b(?:not|no|cancelled|except|fake|opens?|starts?|begins?|from|tomorrow|yesterday|next|utc|gmt|pst|est)\b|இல்லை|தொடக்கம்|\d\s*(?:to|–|-)\s*DATE\b|\bDATE\s*(?:to|–|-)\s*\d/i.test(extra))return {kind:'unclear'};
+  if(source.id==='cuet'&&/\b(jee|neet|irys|pg|gate|cat|upsc|tnpsc|cbse)\b/i.test(s)||source.id==='irys'&&/\b(cuet|jee|neet|gate|tnpsc|cbse)\b/i.test(s))return {kind:'scope'};
+  const row=source.rows.find(r=>r.task===hits[0]);
+  if(hits.length!==1||!row)return {kind:'task',hint:hits.length===0?hint:''};
+  const observed=ds[0].iso, data={row,observed};
+  const year=extra.match(/\b(?:19|20)\d{2}\b/g)||[];
+  if(observed.startsWith('?')||year.some(y=>y!==observed.slice(0,4)))return {kind:'year',...data};
+  if(observed!==row.date){
+    if(observed===row.previous)return {kind:'old',...data};
+    const other=source.rows.find(r=>r.date===observed&&r.task!==row.task);
+    return {kind:other?'swap':'wrong',other,...data};
+  }
+  if(/\d/.test(extra.replace(/\b(?:19|20)\d{2}\b/g,''))||/\b(noon|midnight|morning|evening|night)\b|மணி/i.test(extra))return {kind:'time',...data};
+  return {kind:'match',...data};
+}
+const sources=[
+{id:'cuet',title:'CUET (UG) 2025',author:'NTA · 22 Mar 2025 · p. 1',url:'https://nta.ac.in/Download/Notice/Notice_20250322175559.pdf',archive:true,
+rows:[{task:'apply',previous:'2025-03-22',date:'2025-03-24',time:'11:50 PM IST'},{task:'fee',previous:'2025-03-23',date:'2025-03-25',time:'11:50 PM IST'},{task:'edit',previous:'2025-03-26',date:'2025-03-28',time:'11:50 PM IST'}],
+examples:['CUET UG alert! Last day to apply is 25 March 2025. Please share with your class.','CUET விண்ணப்பிக்க கடைசி நாள் 22 மார்ச் 2025','CUET fee payment closes on 25 March 2025','CUET deadline is 24 March 2025']},
+{id:'irys',title:'IRYS Prove & Build',author:'Hack2skill · Roadmap · 23 Dec 2026',url:'https://hack2skill.com/event/irys_hackathon/dashboard/roadmap',
+rows:[{task:'submit',date:'2027-01-01',time:'11:59 PM IST'},{task:'register',date:'2027-01-01'}],
+examples:['IRYS project submission deadline is 31 December 2026.','IRYS திட்டம் சமர்ப்பிக்க கடைசி நாள் 1 ஜனவரி 2027','Last day to register is 1 January 2027','Submit tomorrow']}];
+const api={dates,fmt,classify,check,sources,labels};
+if(typeof module!=='undefined')module.exports=api;else scope.DP=api;
+})(globalThis);

@@ -16,7 +16,7 @@ function options(){
  $('source').value=source.id;
  txt('issuer',source.author);
  $('examples').replaceChildren();
- const names=source.id==='cuet'?[['Old date','பழைய தேதி'],['Matching date','சரியான தேதி'],['Unclear','தெளிவில்லை'],['Swapped','மாற்றிய தேதி']]:[['தமிழ்','தமிழ்'],['Registration','பதிவு'],['Unclear','தெளிவில்லை'],['Submission','சமர்ப்பிப்பு']];
+ const names=source.id==='nchm'?[['Old date','பழைய தேதி'],['Correct time','சரியான நேரம்'],['24-hour','24 மணி'],['Wrong time','தவறான நேரம்']]:source.id==='cuet'?[['Old date','பழைய தேதி'],['Matching date','சரியான தேதி'],['Unclear','தெளிவில்லை'],['Swapped','மாற்றிய தேதி']]:[['தமிழ்','தமிழ்'],['Registration','பதிவு'],['Unclear','தெளிவில்லை'],['Submission','சமர்ப்பிப்பு']];
  if(source.examples)[1,2,3,0].forEach((n,i)=>{
    const b=document.createElement('button');b.textContent=t(...names[i]);b.onclick=()=>{$('claim').value=source.examples[n];run()};$('examples').append(b)
  });
@@ -33,6 +33,7 @@ function language(value){
  txt('check',t('Check deadline  →','தேதியைச் சரிபார்  →'));
  txt('privacy',t('Your message and files stay in this browser.','செய்தியும் கோப்புகளும் இந்த உலாவியிலேயே இருக்கும்.'));
  txt('feedback',t('Report a missed case ↗','பிழையைத் தெரிவிக்க ↗'));
+ txt('batch',t('Check in bulk','பல செய்திகள்'));
  options();render();
 }
 function run(scroll=true){
@@ -40,14 +41,15 @@ function run(scroll=true){
  if(scroll&&matchMedia('(max-width:850px)').matches)$('result').focus();
 }
 function render(){
- const {kind,row,observed,other,hint}=dirty?{kind:'dirty'}:answer;
- const swap=kind==='swap',ok=kind==='match',bad=['swap','old','wrong'].includes(kind);
+ const {kind,row,observed,other,hint,claimedTime}=dirty?{kind:'dirty'}:answer;
+ const swap=kind==='swap',ok=kind==='match',bad=['swap','old','wrong','clock'].includes(kind);
  const info={
+ clock:[t('Same day, wrong time.','ஒரே நாள், நேரம் தவறு.'),kind==='clock'?t('On '+date(row.date)+', '+label(row.task).toLowerCase()+' closes at '+row.time+'. '+(other?claimedTime+' belongs to '+label(other.task).toLowerCase()+'.':''),date(row.date)+' அன்று '+label(row.task)+' முடியும் நேரம் '+row.time+'. '+(other?claimedTime+' என்பது '+label(other.task)+' நேரம்.':'')):''],
  dirty:[t('Ready to check','சரிபார்க்கத் தயார்'),t('Enter one deadline, then select Check deadline.','ஒரு தேதியை உள்ளிட்டு சரிபார்க்கவும்.')],
  swap:[t('Right date, wrong task.','தேதி சரி, செயல் தவறு.'),swap?t(date(observed)+' is for '+label(other.task).toLowerCase()+'. The '+label(row.task).toLowerCase()+' deadline is '+date(row.date)+'.',date(observed)+' என்பது '+label(other.task)+' தேதியாகும். '+label(row.task)+' கடைசி தேதி '+date(row.date)+'.'):''],
  old:[t('This date was revised.','இந்தத் தேதி மாற்றப்பட்டது.'),t('The message uses the previous deadline. The revised column gives a different date.','செய்தியில் பழைய தேதி உள்ளது. திருத்தப்பட்ட தேதியைப் பார்க்கவும்.')],
  wrong:[t('The dates differ.','தேதிகள் வேறுபடுகின்றன.'),t('The selected notice lists a different deadline for this task. Check for a newer notice.','தேர்ந்தெடுத்த அறிவிப்பில் வேறு தேதி உள்ளது. புதிய அறிவிப்பு உள்ளதா பார்க்கவும்.')],
- match:[t('The dates match.','தேதிகள் பொருந்துகின்றன.'),t('This task and day agree with the selected notice. Check the source for later updates.','தேர்ந்தெடுத்த அறிவிப்புடன் இந்தத் தேதி பொருந்துகிறது. புதிய அறிவிப்பையும் சரிபார்க்கவும்.')],
+ match:[claimedTime?t('Date and time match.','தேதியும் நேரமும் சரி.'):t('The dates match.','தேதிகள் பொருந்துகின்றன.'),t('This task and day agree with the selected notice. Check the source for later updates.','தேர்ந்தெடுத்த அறிவிப்புடன் இந்தத் தேதி பொருந்துகிறது. புதிய அறிவிப்பையும் சரிபார்க்கவும்.')],
  scope:[t('Check the source.','அறிவிப்பைச் சரிபார்க்கவும்.'),t('This message appears to name a different event. Choose the correct notice.','செய்தி வேறு நிகழ்வைக் குறிப்பிடுகிறது. சரியான அறிவிப்பைத் தேர்ந்தெடுக்கவும்.')],
  task:[t('Which deadline?','எந்தக் கடைசி தேதி?'),(hint?t('Did you mean ','நீங்கள் குறிப்பிட்டது ')+label(hint)+'? ':'')+t('Specify a single task from the notice. A date alone can mislead.','அறிவிப்பில் உள்ள ஒரு செயலை மட்டும் குறிப்பிடவும். தேதி மட்டும் போதாது.')],
  missing:[t('Include a full date.','முழுத் தேதியைச் சேர்க்கவும்.'),t('Use a day, month and year. Relative dates like tomorrow are ambiguous in a forward.','நாள், மாதம், ஆண்டு தேவை. நாளை போன்ற சொற்களைக் கொண்டு உறுதி செய்ய முடியாது.')],
@@ -56,9 +58,9 @@ function render(){
  unclear:[t('One deadline at a time.','ஒவ்வொரு தேதியாகச் சரிபார்க்கவும்.'),t('Use one valid closing date. Ranges, negations and start dates need review.','ஒரு சரியான கடைசி தேதியை அளிக்கவும். தொடக்க நாளையும் பிற தேதிகளையும் தனியே பார்க்கவும்.')]
  }[kind];
  let html='<div class="line"><span class="tag '+(ok?'good':bad?'':'neutral')+'"><span class="dot">'+(ok?'✓':bad?'!':'?')+'</span>'+(bad?t('Needs correction','திருத்தம் தேவை'):ok?t('Date match','பொருந்துகிறது'):t('Review needed','சரிபார்க்கவும்'))+'</span><span class="fine">'+(row?label(row.task):'')+'</span></div><h2>'+info[0]+'</h2><p>'+info[1]+'</p>';
- if(ok||bad)html+='<div class="compare"><div class="'+(bad?'before':'')+'"><span>'+t('In the message','செய்தியில்')+'</span><b>'+date(observed)+'</b></div><i>'+(ok?'=':'→')+'</i><div><span>'+t('In the notice','அறிவிப்பில்')+'</span><b>'+date(row.date)+'</b></div></div>';
+ if(ok||bad)html+='<div class="compare"><div class="'+(bad?'before':'')+'"><span>'+t('In the message','செய்தியில்')+'</span><b>'+(claimedTime||date(observed))+'</b></div><i>'+(ok?'=':'→')+'</i><div><span>'+t('In the notice','அறிவிப்பில்')+'</span><b>'+(claimedTime?row.time:date(row.date))+'</b></div></div>';
  else html+='<div class="tip">'+source.rows.map(r=>label(r.task)+' · '+date(r.date)+(r.time?' · '+r.time:'')).join('<br>')+'</div>';
- html+='<div class="evidence">'+noticeLink()+'<span class="fine">'+(source.archive?t('Historical example. These dates have passed.','பழைய உதாரணம். காலக்கெடு முடிந்தது.'):source.id==='custom'?t('User-entered schedule. Verify the original.','பயனர் சேர்த்த தகவல். மூலத்தைப் பார்க்கவும்.'):t('Snapshot only. Check the organizer for updates.','புதிய தகவலுக்கு ஒருங்கிணைப்பாளரை அணுகவும்.'))+'</span></div>';
+ html+='<div class="evidence">'+noticeLink()+'<span class="fine">'+(row?.time&&!claimedTime&&ok?row.time+' · ':'')+(source.archive?t('Historical example. These dates have passed.','பழைய உதாரணம். காலக்கெடு முடிந்தது.'):source.id==='custom'?t('User-entered schedule. Verify the original.','பயனர் சேர்த்த தகவல். மூலத்தைப் பார்க்கவும்.'):t('Snapshot only. Check the organizer for updates.','புதிய தகவலுக்கு ஒருங்கிணைப்பாளரை அணுகவும்.'))+'</span></div>';
  html+='<div class="actions"><button id="evidence">'+t('See evidence','ஆதாரம்')+'</button>'+(ok||bad?'<button id="share" class="primary">'+(ok?t('Share date','தேதியைப் பகிர்'):t('Share correction','திருத்தம் பகிர்'))+' ↗</button>':'')+'</div>';
  $('result').innerHTML=html;$('evidence').onclick=review;
  if($('share'))$('share').onclick=share;
@@ -66,7 +68,7 @@ function render(){
 function dialog(title,html){txt('modalTitle',title);$('body').innerHTML=html;$('modal').showModal()}
 function review(){
  const prev=source.rows.some(r=>r.previous);
- dialog(t('Source evidence','மூல ஆதாரம்'),noticeLink()+'<table><thead><tr><th>'+t('Task','செயல்')+'</th>'+(prev?'<th>'+t('Previous','பழையது')+'</th>':'')+'<th>'+t('Deadline','கடைசி தேதி')+'</th></tr></thead><tbody>'+source.rows.map(r=>'<tr><td>'+label(r.task)+'</td>'+(prev?'<td>'+(r.previous?date(r.previous):'—')+'</td>':'')+'<td>'+date(r.date)+(r.time?'<br><small>'+r.time+'</small>':'')+'</td></tr>').join('')+'</tbody></table><p>'+t('Only the calendar date and selected task are compared. Confirm the event, year and latest notice with the issuer.','தேதியும் செயலும் மட்டுமே ஒப்பிடப்படுகின்றன. நிகழ்வு, ஆண்டு, புதிய அறிவிப்பை மூலத்தில் சரிபார்க்கவும்.')+'</p>'+(source.id==='cuet'?'<p class="fine">'+t('Transcribed from the revised schedule on page 1. Corrections opened 26 Mar and closed 28 Mar.','பக்கம் 1-ல் உள்ள திருத்தப்பட்ட அட்டவணை. திருத்தம் மார்ச் 26 முதல் 28 வரை.')+'</p>':''));
+ dialog(t('Source evidence','மூல ஆதாரம்'),noticeLink()+'<table><thead><tr><th>'+t('Task','செயல்')+'</th>'+(prev?'<th>'+t('Previous','பழையது')+'</th>':'')+'<th>'+t('Deadline','கடைசி தேதி')+'</th></tr></thead><tbody>'+source.rows.map(r=>'<tr><td>'+label(r.task)+'</td>'+(prev?'<td>'+(r.previous?date(r.previous):'—')+'</td>':'')+'<td>'+date(r.date)+(r.time?'<br><small>'+r.time+'</small>':'')+'</td></tr>').join('')+'</tbody></table><p>'+t('Times use IST. Only explicit AM/PM times are compared when available. Confirm the event, year and latest notice with the issuer.','நேரம் இந்திய நேரப்படி. AM/PM கொடுத்தால் மட்டுமே நேரம் ஒப்பிடப்படும். நிகழ்வு, ஆண்டு, புதிய அறிவிப்பை மூலத்தில் சரிபார்க்கவும்.')+'</p>'+(source.prior?'<p><a href="'+source.prior+'" target="_blank" rel="noopener">'+t('Earlier notice · 15 Jan 2026 ↗','முந்தைய அறிவிப்பு · 15 ஜனவரி 2026 ↗')+'</a></p><p>'+t('Applications moved from 25 Jan to 25 Mar, then to 1 Apr. The fee deadline is later on that same day.','விண்ணப்ப தேதி ஜனவரி 25, மார்ச் 25, பின்னர் ஏப்ரல் 1 என மாறியது. அதே நாளில் கட்டணம் செலுத்த அதிக நேரம் இருந்தது.')+'</p>':'')+(source.id==='cuet'?'<p class="fine">'+t('Transcribed from the revised schedule on page 1. Corrections opened 26 Mar and closed 28 Mar.','பக்கம் 1-ல் உள்ள திருத்தப்பட்ட அட்டவணை. திருத்தம் மார்ச் 26 முதல் 28 வரை.')+'</p>':''));
 }
 function share(){
  const list=[answer.row,...(answer.other?[answer.other]:[])];
@@ -88,4 +90,5 @@ $('source').onchange=()=>{
 $('claim').oninput=()=>{dirty=true;render()};
 $('clear').onclick=()=>{$('claim').value='';$('claim').oninput();$('claim').focus()};
 $('check').onclick=()=>run();
+if(location.hash==='#time')source=sources.find(s=>s.id==='nchm');
 $('claim').value=source.examples[0];answer=check($('claim').value,source);language(false);

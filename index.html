@@ -21,7 +21,7 @@
 <div class="line"><label id="sourceLabel" for="source">Source notice</label><button class="bare" id="add">＋ Add notice</button></div>
 <select id="source"></select>
 <div class="line small"><span id="issuer"></span><button class="bare" id="review">View dates ↗</button></div>
-<div class="line"><label id="claimLabel" for="claim">Forwarded message</label><button class="bare" id="clear">Clear</button></div>
+<div class="line"><label id="claimLabel" for="claim">Forwarded message</label><button class="bare" id="batch">Check in bulk</button><button class="bare" id="clear">Clear</button></div>
 <textarea id="claim" maxlength="700" placeholder="Paste one task and date, including the year"></textarea>
 <div class="chips" id="examples"></div>
 <button class="primary" id="check">Check deadline <span>→</span></button>
@@ -34,4 +34,5 @@
 <noscript>Enable JavaScript for local deadline checks.</noscript>
 <script src="vendor/tesseract.min.js"></script>
 <script src="engine.js"></script><script src="app.js"></script><script src="import.js"></script>
+<script src="batch.js"></script>
 </body></html>

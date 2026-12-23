@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+global.DP=require('./engine');
+const {auditLines,report}=require('./batch');
+const s=DP.sources[0];
+const hundred=Array.from({length:100},(_,i)=>s.examples[i%4]).join('\n');
+const rows=auditLines(hundred,s);
+assert.equal(rows.length,100);
+assert.equal(rows.filter(r=>r.state==='fix').length,50);
+assert.equal(rows.filter(r=>r.state==='review').length,25);
+assert.equal(rows.filter(r=>r.state==='match').length,25);
+assert.throws(()=>auditLines(hundred+'\nextra',s),RangeError);
+assert.throws(()=>auditLines('a'.repeat(701),s),RangeError);
+assert.throws(()=>auditLines('  ',s),RangeError);
+const secret='=PRIVATE_4782';
+const out=report(auditLines('\n'+secret+'\n'+s.examples[1],s),s);
+assert.ok(!out.includes(secret)&&!out.includes('CUET'));
+assert.ok(out.includes('2,review,missing')&&out.includes('3,fix,old'));
+console.log('100-line fixture, limits, line numbers and CSV omission checks passed.');

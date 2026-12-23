@@ -64,6 +64,6 @@ $('add').onclick=()=>{
   if(url){try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)throw Error()}catch{return txt('error',t('Use a public HTTPS address.','HTTPS இணைப்பு தேவை.'))}}
   const today=new Date().toISOString().slice(0,10);
   source={id:'custom',title,url,author:'Manually reviewed',rows,archive:rows.every(r=>r.date<today)};
-  sources[2]=source;options();$('modal').close();$('claim').value='';$('claim').oninput();$('claim').focus();
+  sources[3]=source;options();$('modal').close();$('claim').value='';$('claim').oninput();$('claim').focus();
  };
 };

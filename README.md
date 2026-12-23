@@ -1,6 +1,6 @@
 # DateProof
 
-[Try the cutoff example](https://nagaraj1399.github.io/dateproof/#time) · [Give feedback in English or Tamil](https://forms.gle/3F7PAz9Mt7MphQPo9) · [Read The Wrong Door (PDF)](The-Wrong-Door.pdf)
+[Try the cutoff example](https://nagaraj1399.github.io/dateproof/#time) · [Read The Wrong Door (PDF)](The-Wrong-Door.pdf)
 
 Feedback is voluntary. The form opens separately and does not receive the message or uploaded file from the checker. Please use fictional examples only.
 

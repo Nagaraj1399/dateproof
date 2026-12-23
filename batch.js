@@ -27,7 +27,7 @@ else $('batch').onclick=()=>{
   let rows;
   try{rows=auditLines(box.value,schedule)}catch{return txt('list',t('Use 1–100 lines of up to 700 characters each.','1–100 வரிகள். ஒரு வரிக்கு 700 எழுத்துகள் வரை.'))}
   const groups={fix:t('Fix','திருத்தம்'),review:t('Review','ஆய்வு'),match:t('Match','சரி')};
-  const reasons={swap:t('Wrong task','வேறு செயல்'),clock:t('Wrong time','நேரம் தவறு'),wrong:t('Date differs','தேதி வேறு'),old:t('Old date','பழைய தேதி'),match:t('Matches','சரி'),unclear:t('Ambiguous','குழப்பம்'),task:t('Check task','செயல் தேவை'),scope:t('Check event','நிகழ்வு'),year:t('Check year','ஆண்டு'),time:t('Check time','நேரம்'),missing:t('No date','தேதி இல்லை')};
+  const reasons={zone:t('Check time zone','நேர மண்டலம்'),swap:t('Wrong task','வேறு செயல்'),clock:t('Wrong time','நேரம் தவறு'),wrong:t('Date differs','தேதி வேறு'),old:t('Old date','பழைய தேதி'),match:t('Matches','சரி'),unclear:t('Ambiguous','குழப்பம்'),task:t('Check task','செயல் தேவை'),scope:t('Check event','நிகழ்வு'),year:t('Check year','ஆண்டு'),time:t('Check time','நேரம்'),missing:t('No date','தேதி இல்லை')};
   const counts=Object.keys(groups).map(g=>rows.filter(r=>r.state===g).length+' '+groups[g]).join(' · ');
   const priority={fix:0,review:1,match:2};
   $('list').innerHTML='<div class="line"><strong>'+counts+'</strong><button id="csv">CSV ↓</button></div><div style="overflow:auto;max-height:260px"><table><thead><tr><th>#</th><th>'+t('Result','முடிவு')+'</th><th>'+t('In the notice','அறிவிப்பில்')+'</th></tr></thead><tbody>'+

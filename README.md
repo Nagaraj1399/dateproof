@@ -1,4 +1,8 @@
 # DateProof
+
+**23 December 2026 update.** The live checker now includes the review safeguards below. The demo video shows the original submission. Run locally with `python -m http.server 8080 --bind 127.0.0.1` and visit http://127.0.0.1:8080/.
+
+This revision requests manual review for additional English and Tamil denials, postponements, unsupported time zones and out-of-cycle years. A result under review does not offer a share button. The batch checker and CSV follow the same rules. Unlabelled AM/PM times are assumed to be Indian Standard Time. These rules cannot cover every phrase or time-zone label.
 ### Check student deadlines before you forward
 
 [Watch the 2m42s walkthrough](https://www.youtube.com/watch?v=ecQitqEL4rs) · [Try the live checker](https://nagaraj1399.github.io/dateproof/) · [Report a missed case](https://github.com/Nagaraj1399/dateproof/issues/new)
@@ -38,6 +42,9 @@ Serve the repository root using a recent Python version. Open [localhost](http:/
     python -m http.server 8080 --bind 127.0.0.1
     node test.cjs
     node batch.test.cjs
+    node review.test.cjs
+
+**Review test change** — All 60 original messages are retained. For “Apply on 24 March 2026” against CUET 2025, the expected result is now manual year review instead of a shareable date correction. The new suite covers 33 additional cases in the single checker, bulk results and CSV. These include the five audit cases. The tests do not measure satisfaction or adoption.
 
 **Regression check** — 60 hand-authored cases, including 13 direct matches. A baseline accepting any date present in the current schedule accepts 29 of the 47 cases that call for a warning or review. DateProof returns the expected category for all 60 fixtures. These examples were written alongside the rules. This is a repeatable demonstration of the failure mode, with no claim of field accuracy.
 
